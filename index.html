@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MonkeyType Clone — Тренажер печати</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="container">
+    <!-- Шапка и навигация -->
+    <header class="header">
+        <div class="logo" id="logo-btn">
+            <span class="logo-accent">monkey</span>clone
+        </div>
+        <nav class="nav">
+            <button class="nav-btn active" data-view="typing">Тренажер</button>
+            <button class="nav-btn" data-view="leaderboard">Топ игроков</button>
+            <button class="nav-btn hidden" id="nav-profile" data-view="profile">Профиль</button>
+            <button class="nav-btn" id="nav-auth" data-view="auth">Войти</button>
+            <button class="nav-btn hidden" id="logout-btn">Выйти</button>
+        </nav>
+    </header>
+
+    <main>
+        <!-- ВКЛАДКА 1: Тренажер печати -->
+        <section id="view-typing" class="view">
+            <div class="settings-bar">
+                <div class="setting-group" id="lang-selector">
+                    <button class="chip active" data-lang="en">english</button>
+                    <button class="chip" data-lang="ru">русский</button>
+                </div>
+                <div class="divider"></div>
+                <div class="setting-group" id="time-selector">
+                    <button class="chip" data-time="15">15</button>
+                    <button class="chip active" data-time="30">30</button>
+                    <button class="chip" data-time="60">60</button>
+                </div>
+            </div>
+
+            <!-- Зона набора текста -->
+            <div id="typing-area">
+                <div class="live-bar">
+                    <span id="timer-display">30</span>
+                    <span id="focus-hint">Начни печатать, чтобы запустить таймер</span>
+                </div>
+
+                <div id="words-box" class="words-box" tabindex="0"></div>
+
+                <div class="actions">
+                    <button id="restart-btn" class="btn-secondary" title="Начать заново (Tab)">↻ Заново (Tab)</button>
+                </div>
+            </div>
+
+            <!-- Экран результатов после окончания таймера -->
+            <div id="result-screen" class="result-screen hidden">
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <span class="stat-label">wpm</span>
+                        <span class="stat-value" id="res-wpm">0</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">точность</span>
+                        <span class="stat-value" id="res-acc">0%</span>
+                    </div>
+                    <div class="stat-card">
+                        <span class="stat-label">режим</span>
+                        <span class="stat-value small" id="res-info">en 30s</span>
+                    </div>
+                </div>
+                <p id="save-status" class="muted-note"></p>
+                <button id="next-test-btn" class="btn-primary">Следующий тест (Tab)</button>
+            </div>
+        </section>
+
+        <!-- ВКЛАДКА 2: Таблица лидеров -->
+        <section id="view-leaderboard" class="view hidden">
+            <div class="section-header">
+                <h2>Таблица лидеров (Топ-10)</h2>
+                <div class="setting-group" id="lb-lang-selector">
+                    <button class="chip active" data-lang="en">english</button>
+                    <button class="chip" data-lang="ru">русский</button>
+                </div>
+            </div>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Игрок</th>
+                    <th>Лучший WPM</th>
+                    <th>Средняя точность</th>
+                    <th>Тестов</th>
+                </tr>
+                </thead>
+                <tbody id="leaderboard-body"></tbody>
+            </table>
+        </section>
+
+        <!-- ВКЛАДКА 3: Профиль пользователя -->
+        <section id="view-profile" class="view hidden">
+            <h2 id="profile-username">Профиль</h2>
+            <div class="stats-grid four-cols">
+                <div class="stat-card">
+                    <span class="stat-label">тестов пройдено</span>
+                    <span class="stat-value small" id="prof-tests">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">лучший wpm</span>
+                    <span class="stat-value small" id="prof-best">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">средний wpm</span>
+                    <span class="stat-value small" id="prof-avg">0</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">средняя точность</span>
+                    <span class="stat-value small" id="prof-acc">0%</span>
+                </div>
+            </div>
+
+            <h3 class="sub-heading">Последние 10 попыток</h3>
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>WPM</th>
+                    <th>Точность</th>
+                    <th>Язык</th>
+                    <th>Время</th>
+                    <th>Дата (UTC)</th>
+                </tr>
+                </thead>
+                <tbody id="profile-recent-body"></tbody>
+            </table>
+        </section>
+
+        <!-- ВКЛАДКА 4: Авторизация и регистрация -->
+        <section id="view-auth" class="view hidden">
+            <div class="auth-grid">
+                <form id="login-form" class="auth-box">
+                    <h3>Вход в аккаунт</h3>
+                    <input type="text" id="login-username" placeholder="Логин (от 3 символов)" required minlength="3" maxlength="20">
+                    <input type="password" id="login-password" placeholder="Пароль (от 4 символов)" required minlength="4" maxlength="50">
+                    <button type="submit" class="btn-primary">Войти</button>
+                    <p class="form-msg" id="login-msg"></p>
+                </form>
+
+                <form id="register-form" class="auth-box">
+                    <h3>Регистрация</h3>
+                    <input type="text" id="reg-username" placeholder="Придумайте логин" required minlength="3" maxlength="20">
+                    <input type="password" id="reg-password" placeholder="Придумайте пароль" required minlength="4" maxlength="50">
+                    <button type="submit" class="btn-primary">Создать аккаунт</button>
+                    <p class="form-msg" id="reg-msg"></p>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <span>Быстрый перезапуск теста — клавиша <strong>Tab</strong></span>
+    </footer>
+</div>
+
+<script type="module" src="/js/app.js"></script>
+</body>
+</html>
